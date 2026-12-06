@@ -1,0 +1,54 @@
+name: Rust CI Checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+
+defaults:
+  run:
+    working-directory: ./backend/
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  cargo-deny:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: EmbarkStudios/cargo-deny-action@v2
+      with:
+        rust-version: "1.100"
+
+  cargo-fmt-clippy:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Update the Rust toolchain to the latest stable version
+      run: rustup default 1.100 && rustup component add rustfmt && rustup component add clippy && rustc --version
+    - name: Cargo formatting check
+      run: cargo fmt --all -- --check
+    - name: Cargo clippy check
+      run: cargo clippy --all-targets --all-features
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Update the Rust toolchain to the latest stable version
+      run: rustup default 1.100 && rustc --version
+    - name: Run tests
+      run: cargo test --verbose
+    
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Update the Rust toolchain to the latest stable version
+      run: rustup default 1.100 && rustc --version
+    - name: Build
+      run: cargo build --verbose

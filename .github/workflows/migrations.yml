@@ -1,0 +1,47 @@
+name: Validate DB Migrations
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'migrations/**'
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: app_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Install goose
+        run: go install github.com/pressly/goose/v3/cmd/goose@latest
+
+      - name: Run up and down migrations
+        env:
+          GOOSE_DRIVER: postgres
+          GOOSE_DBSTRING: postgres://app:secret@localhost:5432/app_test?sslmode=disable
+          GOOSE_MIGRATION_DIR: ./migrations
+        run: |
+          goose validate
+          goose up
+          goose down
