@@ -8,9 +8,9 @@ CREATE TABLE media_items (
     title TEXT NOT NULL,
     description TEXT,
     created_by UUID NOT NULL REFERENCES users(id),
-    created_at TIMESTAMPZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPZ NOT NULL DEFAULT NOW(),
-    deleted_at TIMESTAMPZ DEFAULT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    deleted_at TIMESTAMPTZ DEFAULT NULL,
     UNIQUE (workspace_id, id)
 );
 

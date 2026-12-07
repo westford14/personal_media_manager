@@ -4,7 +4,7 @@ CREATE TABLE books (
     isbn TEXT,
     publisher TEXT,
     publication_year INTEGER,
-    auther TEXT,
+    author TEXT,
     title TEXT
 );
 

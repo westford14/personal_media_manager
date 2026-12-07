@@ -6,8 +6,8 @@ CREATE TABLE lists (
     description TEXT,
     media_type media_item_enum NOT NULL,
     created_by UUID NOT NULL REFERENCES users(id),
-    created_at TIMESTAMPZ NOT NULL DEFAULT NOW(),
-    deleted_at TIMESTAMPZ DEFAULT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    deleted_at TIMESTAMPTZ DEFAULT NULL
 );
 
 -- +goose Down
