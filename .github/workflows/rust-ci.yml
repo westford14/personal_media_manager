@@ -18,7 +18,6 @@ env:
 
 jobs:
   cargo-deny:
-    name: Dependency Security & License Checks
     runs-on: ubuntu-latest
 
     steps:

@@ -1,4 +1,6 @@
 -- +goose Up
+
+-- +goose StatementBegin
 CREATE OR REPLACE FUNCTION record_media_status_change()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -51,6 +53,7 @@ BEGIN
     RETURN NEW;
 END;
 $$;
+-- +goose StatementEnd
 
 CREATE TRIGGER trg_record_media_status_change
 AFTER INSERT OR UPDATE OF status_id
@@ -59,5 +62,6 @@ FOR EACH ROW
 EXECUTE FUNCTION record_media_status_change();
 
 -- +goose Down
+
 DROP TRIGGER IF EXISTS trg_record_media_status_change ON media_statuses;
 DROP FUNCTION IF EXISTS record_media_status_change();
