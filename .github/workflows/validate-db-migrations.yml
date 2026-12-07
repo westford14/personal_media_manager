@@ -43,31 +43,19 @@ jobs:
         run: go install github.com/pressly/goose/v3/cmd/goose@v3.24.1
 
       - name: Validate migration files
-        env:
-          DATABASE_URL: postgres://app:secret@localhost:5432/app_test?sslmode=disable
-        run: |
-          goose -dir ./migrations postgres "$DATABASE_URL" validate
+        run: goose -dir ./migrations validate
 
-      - name: Run all migrations up
+      - name: Run migrations
         env:
           DATABASE_URL: postgres://app:secret@localhost:5432/app_test?sslmode=disable
         run: |
           goose -dir ./migrations postgres "$DATABASE_URL" up
+          goose -dir ./migrations postgres "$DATABASE_URL" status
 
-      - name: Roll back all migrations
+      - name: Test migration rollbacks
         env:
           DATABASE_URL: postgres://app:secret@localhost:5432/app_test?sslmode=disable
         run: |
           goose -dir ./migrations postgres "$DATABASE_URL" down-to 0
-
-      - name: Run all migrations up again
-        env:
-          DATABASE_URL: postgres://app:secret@localhost:5432/app_test?sslmode=disable
-        run: |
           goose -dir ./migrations postgres "$DATABASE_URL" up
-
-      - name: Verify migration status
-        env:
-          DATABASE_URL: postgres://app:secret@localhost:5432/app_test?sslmode=disable
-        run: |
           goose -dir ./migrations postgres "$DATABASE_URL" status

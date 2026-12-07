@@ -18,12 +18,21 @@ env:
 
 jobs:
   cargo-deny:
+    name: Dependency Security & License Checks
     runs-on: ubuntu-latest
+
     steps:
-    - uses: actions/checkout@v4
-    - uses: EmbarkStudios/cargo-deny-action@v2
-      with:
-        rust-version: "1.100"
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check dependencies with cargo-deny
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          rust-version: "1.100"
+          manifest-path: ./backend/Cargo.toml
+          command: check
+          arguments: --all-features
+          log-level: warn
 
   cargo-fmt-clippy:
     runs-on: ubuntu-latest
