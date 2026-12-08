@@ -15,34 +15,28 @@ ALTER TABLE tracks
 
 
 -- Validate that each subtype row matches media_items.media_type.
+-- +goose StatementBegin
 CREATE OR REPLACE FUNCTION validate_media_subtype()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $$
 DECLARE
     actual_type media_item_enum;
-    expected_type media_item_enum;
 BEGIN
-    expected_type := TG_ARGV[0]::media_item_enum;
-
     SELECT media_type
-      INTO actual_type
-      FROM media_items
-     WHERE id = NEW.media_item_id;
+    INTO actual_type
+    FROM media_items
+    WHERE id = NEW.media_item_id;
 
-    IF NOT FOUND THEN
-        RAISE EXCEPTION 'Media item % does not exist', NEW.media_item_id;
-    END IF;
-
-    IF actual_type IS DISTINCT FROM expected_type THEN
+    IF actual_type IS DISTINCT FROM TG_ARGV[0]::media_item_enum THEN
         RAISE EXCEPTION
-            'Media item % has type %, expected %',
-            NEW.media_item_id, actual_type, expected_type;
+            'Media subtype does not match media item type';
     END IF;
 
     RETURN NEW;
 END;
 $$;
+-- +goose StatementEnd
 
 CREATE TRIGGER trg_validate_movie_type
 BEFORE INSERT OR UPDATE OF media_item_id ON movies
@@ -62,6 +56,7 @@ FOR EACH ROW EXECUTE FUNCTION validate_media_subtype('track');
 
 
 -- Prevent changing a media item's type after its subtype row has been created.
+-- +goose StatementBegin
 CREATE OR REPLACE FUNCTION prevent_media_type_change_with_subtype()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -83,6 +78,7 @@ BEGIN
     RETURN NEW;
 END;
 $$;
+-- +goose StatementEnd
 
 CREATE TRIGGER trg_prevent_media_type_change
 BEFORE UPDATE OF media_type ON media_items
@@ -90,6 +86,7 @@ FOR EACH ROW EXECUTE FUNCTION prevent_media_type_change_with_subtype();
 
 
 -- Lists may only contain items of their declared media type.
+-- +goose StatementBegin
 CREATE OR REPLACE FUNCTION validate_list_item_media_type()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -119,6 +116,7 @@ BEGIN
     RETURN NEW;
 END;
 $$;
+-- +goose StatementEnd
 
 CREATE TRIGGER trg_validate_list_item_media_type
 BEFORE INSERT OR UPDATE OF workspace_id, list_id, media_item_id ON list_items
@@ -126,6 +124,7 @@ FOR EACH ROW EXECUTE FUNCTION validate_list_item_media_type();
 
 
 -- A user's status must be for the same media type as the item.
+-- +goose StatementBegin
 CREATE OR REPLACE FUNCTION validate_media_status_type()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -155,21 +154,16 @@ BEGIN
     RETURN NEW;
 END;
 $$;
+-- +goose StatementEnd
 
 CREATE TRIGGER trg_validate_media_status_type
 BEFORE INSERT OR UPDATE OF workspace_id, media_item_id, status_id ON media_statuses
 FOR EACH ROW EXECUTE FUNCTION validate_media_status_type();
 
 
--- Keep per-user status timestamps current. The history trigger reads NEW.updated_at.
-CREATE TRIGGER trg_media_statuses_updated_at
-BEFORE UPDATE ON media_statuses
-FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-
 
 -- +goose Down
 
-DROP TRIGGER IF EXISTS trg_media_statuses_updated_at ON media_statuses;
 DROP TRIGGER IF EXISTS trg_validate_media_status_type ON media_statuses;
 DROP FUNCTION IF EXISTS validate_media_status_type();
 
