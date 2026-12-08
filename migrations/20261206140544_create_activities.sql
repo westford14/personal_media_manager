@@ -7,7 +7,7 @@ CREATE TABLE activities (
     activity_type TEXT NOT NULL,
     details JSONB NOT NULL DEFAULT '{}',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    deleted_at TIMESTAMPTZ DEFAULT NULL,
+    deleted_at TIMESTAMPTZ DEFAULT NULL
 );
 
 -- +goose Down

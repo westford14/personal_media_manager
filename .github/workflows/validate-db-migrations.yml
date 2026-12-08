@@ -1,0 +1,61 @@
+name: Validate DB Migrations
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+    paths:
+      - 'migrations/**'
+      - '.github/workflows/validate-db-migrations.yml'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Test PostgreSQL migrations
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: app_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d app_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+
+      - name: Install Goose
+        run: go install github.com/pressly/goose/v3/cmd/goose@v3.24.1
+
+      - name: Validate migration files
+        run: goose -dir ./migrations validate
+
+      - name: Run migrations
+        env:
+          DATABASE_URL: postgres://app:secret@localhost:5432/app_test?sslmode=disable
+        run: |
+          goose -dir ./migrations postgres "$DATABASE_URL" up
+          goose -dir ./migrations postgres "$DATABASE_URL" status
+
+      - name: Test migration rollbacks
+        env:
+          DATABASE_URL: postgres://app:secret@localhost:5432/app_test?sslmode=disable
+        run: |
+          goose -dir ./migrations postgres "$DATABASE_URL" down-to 0
+          goose -dir ./migrations postgres "$DATABASE_URL" up
+          goose -dir ./migrations postgres "$DATABASE_URL" status

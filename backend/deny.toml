@@ -1,0 +1,38 @@
+# Dependency graph
+[graph]
+# Leave targets unrestricted so all relevant dependencies are considered.
+all-features = false
+
+# Security advisories
+[advisories]
+# Don't silently accept yanked dependency versions.
+yanked = "deny"
+ignore = []
+
+# License policy
+[licenses]
+confidence-threshold = 0.90
+
+allow = [
+    "Apache-2.0",
+]
+
+# Keep checking private workspace crates too.
+[licenses.private]
+ignore = false
+
+# Dependency duplication and wildcard policy
+[bans]
+# Start with warnings; tighten to deny after reviewing duplicates.
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+
+deny = []
+skip = []
+skip-tree = []
+
+# Dependency source policy
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

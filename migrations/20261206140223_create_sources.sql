@@ -8,7 +8,7 @@ CREATE TABLE sources (
     description TEXT,
     created_by UUID NOT NULL REFERENCES users(id),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    deleted_at TIMESTAMPZ DEFAULT NULL,
+    deleted_at TIMESTAMPTZ DEFAULT NULL,
     UNIQUE (workspace_id, id)
 );
 
